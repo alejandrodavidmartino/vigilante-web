@@ -1,0 +1,57 @@
+# Arranque completo: docker compose up -d --build
+#   App:     http://localhost:8080
+#   Mailpit: http://localhost:8025 (bandeja donde llegan los emails de prueba)
+
+x-app-env: &app-env
+  APP_URL: http://localhost:8080
+  APP_TIMEZONE: Europe/Madrid
+  DB_DSN: mysql:host=db;port=3306;dbname=vigilante;charset=utf8mb4
+  DB_USER: vigilante
+  DB_PASS: vigilante
+  MAIL_HOST: mailpit
+  MAIL_PORT: "1025"
+  MAIL_ENCRYPTION: ""
+  MAIL_FROM: vigilante@localhost
+  TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+
+services:
+  app:
+    build: .
+    ports:
+      - "8080:80"
+    environment: *app-env
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Hace de cron: lanza la comprobación cada minuto.
+  cron:
+    build: .
+    command: ["sh", "-c", "while true; do php bin/check.php; sleep 60; done"]
+    environment: *app-env
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: vigilante
+      MYSQL_USER: vigilante
+      MYSQL_PASSWORD: vigilante
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uvigilante", "-pvigilante"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "8025:8025"
+
+volumes:
+  db-data:

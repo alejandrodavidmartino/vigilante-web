@@ -1,0 +1,7 @@
+.git
+vendor
+var
+.env
+tests
+.idea
+.vscode

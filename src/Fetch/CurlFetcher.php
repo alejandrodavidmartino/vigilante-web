@@ -19,7 +19,7 @@ final class CurlFetcher implements PageFetcher
     public function __construct(
         private readonly UrlGuard $guard,
         private readonly DomainThrottle $throttle,
-        private readonly string $userAgent = 'VigilanteWeb/1.0 (+https://github.com/)',
+        private readonly string $userAgent = 'VigilanteWeb/1.0 (+https://github.com/alejandrodavidmartino/vigilante-web)',
         private readonly int $timeout = 30,
         private readonly int $retries = 2,
         private readonly int $maxBytes = 5 * 1024 * 1024,

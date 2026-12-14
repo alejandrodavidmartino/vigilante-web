@@ -1,5 +1,5 @@
 {
-    "name": "alejandromartino/vigilante-web",
+    "name": "alejandrodavidmartino/vigilante-web",
     "description": "Vigila cambios en páginas web: descarga periódica, extracción por selector CSS, diff de versiones y avisos por email o Telegram.",
     "type": "project",
     "license": "MIT",

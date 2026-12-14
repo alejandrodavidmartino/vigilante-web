@@ -19,3 +19,31 @@ jobs:
           coverage: none
       - run: composer install --no-interaction --no-progress --prefer-dist
       - run: vendor/bin/phpunit
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir y arrancar
+        run: docker compose up -d --build
+      - name: Esperar a la web
+        run: curl --fail --silent --show-error --retry 40 --retry-delay 3 --retry-all-errors -o /dev/null http://localhost:8080/login
+      - name: Crear una cuenta (comprueba web, sesión y MySQL)
+        run: |
+          token=$(curl -s -c jar -b jar http://localhost:8080/registro | grep -oP 'name="_csrf" value="\K[a-f0-9]+')
+          status=$(curl -s -o /dev/null -w '%{http_code}' -c jar -b jar \
+            -d "_csrf=$token&email=ci@example.com&password=contrasena-de-prueba&password_confirm=contrasena-de-prueba" \
+            http://localhost:8080/registro)
+          test "$status" = 303
+          curl --fail -s -b jar http://localhost:8080/vigilancias | grep -q 'Mis vigilancias'
+      - name: Vigilar una página y ejecutar el cron
+        run: |
+          token=$(curl -s -c jar -b jar http://localhost:8080/vigilancias/nueva | grep -oP 'name="_csrf" value="\K[a-f0-9]+' | head -1)
+          curl -s -o /dev/null -c jar -b jar \
+            -d "_csrf=$token&name=Ejemplo&frequency_minutes=60&active=1" --data-urlencode "url=https://example.com/" \
+            http://localhost:8080/vigilancias/nueva
+          docker compose exec -T cron php bin/check.php --id=1 | tee salida.txt
+          grep -qE 'baseline|unchanged' salida.txt
+      - name: Registros si algo falla
+        if: failure()
+        run: docker compose logs

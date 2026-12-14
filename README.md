@@ -1,5 +1,7 @@
 # Vigilante web
 
+[![tests](https://github.com/alejandrodavidmartino/vigilante-web/actions/workflows/tests.yml/badge.svg)](https://github.com/alejandrodavidmartino/vigilante-web/actions/workflows/tests.yml)
+
 Vigila páginas web y te avisa cuando cambian. Le das una URL, opcionalmente un
 selector CSS (`.precio`, `#convocatorias`) y cada cuánto mirar; un script de
 cron descarga la página, se queda con el texto que importa, lo compara con la
@@ -42,7 +44,7 @@ Hecho en **PHP 8 sin framework**, con MySQL (o SQLite) y Composer.
 ## Arrancar con Docker
 
 ```bash
-git clone https://github.com/TU_USUARIO/vigilante-web.git
+git clone https://github.com/alejandrodavidmartino/vigilante-web.git
 cd vigilante-web
 docker compose up -d --build
 ```
